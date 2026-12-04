@@ -10,84 +10,76 @@ This implementation embeds four distinct sorting strategies selectable at runtim
 
 ---
 
+## Order of Parts to Work On (Build Roadmap)
+
+Work through these parts **in order** — each part builds cleanly on the previous one. Click any folder link to read its dedicated `README.md` with exact requirements and acceptance checks:
+
+| Order | Part | Folder / Guide | What You Build First |
+| :--- | :--- | :--- | :--- |
+| **Part 1** | **Library & Build System** | [`libft/README.md`](./libft/README.md) + `Makefile` | Drop in your `libft` (with `ft_printf` & `get_next_line`) and write the root `Makefile` (`$(NAME)`, `all`, `clean`, `fclean`, `re`, `bonus`). |
+| **Part 2** | **Core Data Types & Headers** | [`includes/README.md`](./includes/README.md) | Define `t_node`, `t_stack`, `t_strategy`, `t_bench`, and `t_ps` in `push_swap.h` (zero global variables!). |
+| **Part 3** | **Stack Engine** | [`src/stack/README.md`](./src/stack/README.md) | Build doubly-linked stack creation, `is_sorted`, min/max position helpers, and leak-free `stack_free`. |
+| **Part 4** | **Input Parsing & Indexing** | [`src/parsing/README.md`](./src/parsing/README.md) | Parse `--simple`/`--medium`/`--complex`/`--adaptive`/`--bench`, validate 32-bit ints & duplicates (`Error\n` on `stderr`), and rank-index `0..n-1`. |
+| **Part 5** | **The 11 Stack Operations** | [`src/ops/README.md`](./src/ops/README.md) | Implement `sa`/`sb`/`ss`, `pa`/`pb`, `ra`/`rb`/`rr`, `rra`/`rrb`/`rrr` with `stdout` printing + `t_bench` counters + silent mode for `checker`. |
+| **Part 6** | **Disorder & `--bench` Mode** | [`src/bench/README.md`](./src/bench/README.md) | Implement mandatory pre-sort `compute_disorder()` and `[bench]` output on `stderr`. Wire everything together in [`src/README.md`](./src/README.md) (`main.c`). |
+| **Part 7** | **Sorting Strategies** | [`src/algo/README.md`](./src/algo/README.md) | Build `sort_small` (2–5), then `--simple` (`O(n²)`), `--medium` (`O(n√n)`), `--complex` (`O(n log n)`), and `--adaptive` (disorder-driven). Tune to hit `< 700` (100) and `< 5,500` (500). |
+| **Part 8** | **Bonus `checker`** | [`bonus/README.md`](./bonus/README.md) | *(Only once mandatory is 100% perfect)* Build `./checker` via `make bonus` to read ops from `stdin` and output `OK`/`KO`/`Error`. |
+| **Part 9** | **Norm, Leaks & Docs** | Root `README.md` | Pass Norminette (0 errors), Valgrind (0 leaks), finalize Algorithm Justifications, Contributions, and AI Resources in this `README.md`. |
+
+---
+
 ## Project Structure
 
 ```text
 push_swap/
 ├── Makefile
-├── README.md
+├── README.md                  # Project overview, build order & 42 docs
 ├── libft/
+│   ├── README.md              # Libft requirements & integration rules
 │   ├── Makefile
 │   ├── libft.h
 │   └── *.c
 ├── includes/
+│   ├── README.md              # Structs, enums & header rules
 │   ├── push_swap.h
 │   └── checker_bonus.h
 ├── src/
+│   ├── README.md              # main.c flow & module overview
 │   ├── main.c
 │   ├── parsing/
+│   │   ├── README.md          # CLI flags, int validation & indexing rules
 │   │   ├── parse_args.c
 │   │   ├── parse_flags.c
 │   │   ├── validate.c
 │   │   └── index_stack.c
 │   ├── stack/
+│   │   ├── README.md          # Stack data structure & memory rules
 │   │   ├── stack_init.c
 │   │   ├── stack_utils.c
 │   │   └── stack_free.c
 │   ├── ops/
+│   │   ├── README.md          # All 11 operations & counter rules
 │   │   ├── op_swap.c
 │   │   ├── op_push.c
 │   │   ├── op_rotate.c
 │   │   └── op_rev_rotate.c
 │   ├── bench/
+│   │   ├── README.md          # Mandatory disorder metric & --bench format
 │   │   ├── disorder.c
 │   │   └── bench_print.c
 │   └── algo/
+│       ├── README.md          # 4 required strategies & benchmark targets
 │       ├── sort_small.c
 │       ├── sort_simple.c
 │       ├── sort_medium.c
 │       ├── sort_complex.c
 │       └── sort_adaptive.c
 └── bonus/
+    ├── README.md              # Bonus checker requirements & edge cases
     ├── checker_bonus.c
     ├── read_ops_bonus.c
     └── exec_ops_bonus.c
 ```
-
-### Module Descriptions
-
-- **`Makefile`** — Builds `libft` first, then compiles `push_swap` (`-Wall -Wextra -Werror`, no relinking). Rules: `$(NAME)`, `all`, `clean`, `fclean`, `re`, and `bonus` (for `checker`).
-- **`libft/`** — Personal `libft` library sources, `ft_printf` (or equivalent), and its own `Makefile`.
-- **`includes/push_swap.h`** — Core structs (`t_node`, `t_stack`, `t_bench`, `t_config`) and mandatory prototypes.
-- **`includes/checker_bonus.h`** — Bonus `checker` prototypes and shared types.
-- **`src/main.c`** — Entry point: parses flags & stack `a`, computes initial disorder, dispatches strategy, optionally prints `--bench` to `stderr`, and frees memory.
-- **`src/parsing/`**
-  - `parse_flags.c` — Parses `--simple`, `--medium`, `--complex`, `--adaptive`, and `--bench`.
-  - `parse_args.c` — Parses integer arguments into stack `a` (first argument = top of stack).
-  - `validate.c` — Validates 32-bit integer range, non-integer inputs, and duplicate checks (`Error\n` on `stderr`).
-  - `index_stack.c` — Coordinate-compresses values to ranks `0..n-1`.
-- **`src/stack/`**
-  - `stack_init.c` — Initializes stacks `a` and `b`.
-  - `stack_utils.c` — Helpers (`is_sorted`, `stack_size`, `find_min`, `find_max`, `get_pos`).
-  - `stack_free.c` — Frees all allocated memory cleanly on normal and error exits.
-- **`src/ops/`**
-  - `op_swap.c` — `sa`, `sb`, `ss`
-  - `op_push.c` — `pa`, `pb`
-  - `op_rotate.c` — `ra`, `rb`, `rr`
-  - `op_rev_rotate.c` — `rra`, `rrb`, `rrr`
-- **`src/bench/`**
-  - `disorder.c` — Computes the mandatory pre-sort disorder ratio (`mistakes / total_pairs` in `[0, 1]`).
-  - `bench_print.c` — Prints `[bench]` metrics (disorder %, strategy/complexity, total ops, and per-op counts) to `stderr`.
-- **`src/algo/`**
-  - `sort_small.c` — Optimal hardcoded sorts for 2–5 elements.
-  - `sort_simple.c` — `O(n²)` strategy (`--simple`).
-  - `sort_medium.c` — `O(n√n)` strategy (`--medium`).
-  - `sort_complex.c` — `O(n log n)` strategy (`--complex`).
-  - `sort_adaptive.c` — Disorder-driven adaptive strategy (`--adaptive`, default).
-- **`bonus/`**
-  - `checker_bonus.c` — Entry point for `./checker` (`OK\n`, `KO\n`, or `Error\n` on `stderr`).
-  - `read_ops_bonus.c` — Reads and validates newline-separated operations from `stdin`.
-  - `exec_ops_bonus.c` — Silently applies validated operations to stacks `a` and `b`.
 
 ---
 
@@ -124,7 +116,7 @@ cat bench.txt
 
 ## Branch Workflow
 
-- `main` — Base project skeleton and shared documentation.
+- `main` — Base project skeleton and folder documentation.
 - `aymissao` — Independent working branch for `aymissao`.
 - `moel-mar` — Independent working branch for `moel-mar`.
 
