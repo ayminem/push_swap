@@ -12,19 +12,21 @@ This implementation embeds four distinct sorting strategies selectable at runtim
 
 ## Order of Parts to Work On (Build Roadmap)
 
+> **Last Updated:** `2026-12-08 00:01 UTC` (Branch: `aymissao`)
+
 Work through these parts **in order** — each part builds cleanly on the previous one. Click any folder link to read its dedicated `README.md` with exact requirements and acceptance checks:
 
-| Order | Part | Folder / Guide | What You Build First |
-| :--- | :--- | :--- | :--- |
-| **Part 1** | **Library & Build System** | [`libft/README.md`](./libft/README.md) + `Makefile` | Drop in your `libft` (with `ft_printf` & `get_next_line`) and write the root `Makefile` (`$(NAME)`, `all`, `clean`, `fclean`, `re`, `bonus`). |
-| **Part 2** | **Core Data Types & Headers** | [`includes/README.md`](./includes/README.md) | Define `t_node`, `t_stack`, `t_strategy`, `t_bench`, and `t_ps` in `push_swap.h` (zero global variables!). |
-| **Part 3** | **Stack Engine** | [`src/stack/README.md`](./src/stack/README.md) | Build doubly-linked stack creation, `is_sorted`, min/max position helpers, and leak-free `stack_free`. |
-| **Part 4** | **Input Parsing & Indexing** | [`src/parsing/README.md`](./src/parsing/README.md) | Parse `--simple`/`--medium`/`--complex`/`--adaptive`/`--bench`, validate 32-bit ints & duplicates (`Error\n` on `stderr`), and rank-index `0..n-1`. |
-| **Part 5** | **The 11 Stack Operations** | [`src/ops/README.md`](./src/ops/README.md) | Implement `sa`/`sb`/`ss`, `pa`/`pb`, `ra`/`rb`/`rr`, `rra`/`rrb`/`rrr` with `stdout` printing + `t_bench` counters + silent mode for `checker`. |
-| **Part 6** | **Disorder & `--bench` Mode** | [`src/bench/README.md`](./src/bench/README.md) | Implement mandatory pre-sort `compute_disorder()` and `[bench]` output on `stderr`. Wire everything together in [`src/README.md`](./src/README.md) (`main.c`). |
-| **Part 7** | **Sorting Strategies** | [`src/algo/README.md`](./src/algo/README.md) | Build `sort_small` (2–5), then `--simple` (`O(n²)`), `--medium` (`O(n√n)`), `--complex` (`O(n log n)`), and `--adaptive` (disorder-driven). Tune to hit `< 700` (100) and `< 5,500` (500). |
-| **Part 8** | **Bonus `checker`** | [`bonus/README.md`](./bonus/README.md) | *(Only once mandatory is 100% perfect)* Build `./checker` via `make bonus` to read ops from `stdin` and output `OK`/`KO`/`Error`. |
-| **Part 9** | **Norm, Leaks & Docs** | Root `README.md` | Pass Norminette (0 errors), Valgrind (0 leaks), finalize Algorithm Justifications, Contributions, and AI Resources in this `README.md`. |
+| Order | Status | Part | Folder / Guide | What You Build First |
+| :--- | :--- | :--- | :--- | :--- |
+| **Part 1** | **Done** (`aymissao`, `2026-12-08 00:01 UTC`) | **Library & Build System** | [`libft/README.md`](./libft/README.md) + `Makefile` | Drop in your `libft` (with `ft_split`, `ft_put*`, `get_next_line`) and write the root `Makefile` (`$(NAME)`, `all`, `clean`, `fclean`, `re`, `bonus`). |
+| **Part 2** | Pending | **Core Data Types & Headers** | [`includes/README.md`](./includes/README.md) | Define `t_node`, `t_stack`, `t_strategy`, `t_bench`, and `t_ps` in `push_swap.h` (zero global variables!). |
+| **Part 3** | Pending | **Stack Engine** | [`src/stack/README.md`](./src/stack/README.md) | Build doubly-linked stack creation, `is_sorted`, min/max position helpers, and leak-free `stack_free`. |
+| **Part 4** | Pending | **Input Parsing & Indexing** | [`src/parsing/README.md`](./src/parsing/README.md) | Parse `--simple`/`--medium`/`--complex`/`--adaptive`/`--bench`, validate 32-bit ints & duplicates (`Error\n` on `stderr`), and rank-index `0..n-1`. |
+| **Part 5** | Pending | **The 11 Stack Operations** | [`src/ops/README.md`](./src/ops/README.md) | Implement `sa`/`sb`/`ss`, `pa`/`pb`, `ra`/`rb`/`rr`, `rra`/`rrb`/`rrr` with `stdout` printing + `t_bench` counters + silent mode for `checker`. |
+| **Part 6** | Pending | **Disorder & `--bench` Mode** | [`src/bench/README.md`](./src/bench/README.md) | Implement mandatory pre-sort `compute_disorder()` and `[bench]` output on `stderr`. Wire everything together in [`src/README.md`](./src/README.md) (`main.c`). |
+| **Part 7** | Pending | **Sorting Strategies** | [`src/algo/README.md`](./src/algo/README.md) | Build `sort_small` (2–5), then `--simple` (`O(n²)`), `--medium` (`O(n√n)`), `--complex` (`O(n log n)`), and `--adaptive` (disorder-driven). Tune to hit `< 700` (100) and `< 5,500` (500). |
+| **Part 8** | Pending | **Bonus `checker`** | [`bonus/README.md`](./bonus/README.md) | *(Only once mandatory is 100% perfect)* Build `./checker` via `make bonus` to read ops from `stdin` and output `OK`/`KO`/`Error`. |
+| **Part 9** | Pending | **Norm, Leaks & Docs** | Root `README.md` | Pass Norminette (0 errors), Valgrind (0 leaks), finalize Algorithm Justifications, Contributions, and AI Resources in this `README.md`. |
 
 ---
 
@@ -128,9 +130,19 @@ cat bench.txt
 
 ---
 
+## Update Log
+
+### `2026-12-08 00:01 UTC` — Part 1: `libft/` & Root `Makefile` (`aymissao`)
+- **Root `Makefile`:** Implemented complete build system using `cc -Wall -Wextra -Werror -Iincludes -Ilibft` with `all`, `$(NAME)` (`push_swap`), `bonus` (`checker`), `clean`, `fclean`, and `re` rules. Compiles `libft/libft.a` first via `$(MAKE) -C libft`, stores object files cleanly under `obj/`, shares `COMMON_SRCS` (`parsing/`, `stack/`, `ops/`, `bench/disorder.c`) between mandatory and bonus builds, and avoids unnecessary relinking.
+- **Root `.gitignore`:** Added ignore rules for `*.o`, `*.a`, `obj/`, `push_swap`, `checker`, `bench.txt`, `args.txt`, and `.DS_Store`.
+- **`libft/` Library:** Implemented `libft.h`, `ft_str.c`, `ft_mem.c`, `ft_split.c`, `ft_put.c`, `get_next_line.c`, and `libft/Makefile` (see [`libft/README.md`](./libft/README.md) for the full function-by-function breakdown).
+- **Verification:** Compiled `libft/libft.a` from both `libft/` and root via WSL (`cc -Wall -Wextra -Werror`), confirmed 0 warnings, confirmed zero relinking on repeated `make`, and verified `make fclean`.
+
+---
+
 ## Contributions
 
-- **`aymissao`** — *(Document modules & tasks completed.)*
+- **`aymissao`** — Part 1: `libft/` library (`ft_str`, `ft_mem`, `ft_split`, `ft_put`, `get_next_line`, `libft/Makefile`), root `Makefile`, and `.gitignore`.
 - **`moel-mar`** — *(Document modules & tasks completed.)*
 
 ---
