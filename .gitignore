@@ -1,0 +1,8 @@
+*.o
+*.a
+obj/
+push_swap
+checker
+bench.txt
+args.txt
+.DS_Store
