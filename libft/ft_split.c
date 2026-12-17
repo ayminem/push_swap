@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft_split.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aymissao <aymissao@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/13 16:02:33 by aymissao          #+#    #+#             */
+/*   Updated: 2026/12/13 16:05:15 by aymissao         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "libft.h"
 
 void	ft_free_split(char **arr)
@@ -36,16 +48,16 @@ static size_t	count_words(const char *s, char c)
 	return (count);
 }
 
-static char	*next_word(const char *s, char c, size_t *idx)
+static char	*next_word(const char *s, char c, size_t *i)
 {
 	size_t	start;
 
-	while (s[*idx] && s[*idx] == c)
-		(*idx)++;
-	start = *idx;
-	while (s[*idx] && s[*idx] != c)
-		(*idx)++;
-	return (ft_substr(s, (unsigned int)start, *idx - start));
+	while (s[*i] && s[*i] == c)
+		(*i)++;
+	start = *i;
+	while (s[*i] && s[*i] != c)
+		(*i)++;
+	return (ft_substr(s, (unsigned int)start, *i - start));
 }
 
 char	**ft_split(const char *s, char c)
@@ -53,7 +65,7 @@ char	**ft_split(const char *s, char c)
 	char	**res;
 	size_t	words;
 	size_t	i;
-	size_t	idx;
+	size_t	pos;
 
 	if (!s)
 		return (NULL);
@@ -62,10 +74,10 @@ char	**ft_split(const char *s, char c)
 	if (!res)
 		return (NULL);
 	i = 0;
-	idx = 0;
+	pos = 0;
 	while (i < words)
 	{
-		res[i] = next_word(s, c, &idx);
+		res[i] = next_word(s, c, &pos);
 		if (!res[i])
 		{
 			ft_free_split(res);
