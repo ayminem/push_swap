@@ -20,13 +20,13 @@ Work through these parts **in order** — each part builds cleanly on the previo
 | :--- | :--- | :--- | :--- | :--- |
 | **Part 1** | **Done** (`aymissao`, `2026-12-08 00:01 UTC`) | **Library & Build System** | [`libft/README.md`](./libft/README.md) + `Makefile` | Drop in your `libft` (with `ft_split`, `ft_put*`, `get_next_line`) and write the root `Makefile` (`$(NAME)`, `all`, `clean`, `fclean`, `re`, `bonus`). |
 | **Part 2** | **Done** (`aymissao`, `2026-12-10 06:19 UTC`) | **Core Data Types & Headers** | [`includes/README.md`](./includes/README.md) | Define `t_node`, `t_stack`, `t_strategy`, `t_bench`, and `t_ps` in `push_swap.h` (zero global variables!). |
-| **Part 3** | Pending | **Stack Engine** | [`src/stack/README.md`](./src/stack/README.md) | Build doubly-linked stack creation, `is_sorted`, min/max position helpers, and leak-free `stack_free`. |
-| **Part 4** | Pending | **Input Parsing & Indexing** | [`src/parsing/README.md`](./src/parsing/README.md) | Parse `--simple`/`--medium`/`--complex`/`--adaptive`/`--bench`, validate 32-bit ints & duplicates (`Error\n` on `stderr`), and rank-index `0..n-1`. |
-| **Part 5** | Pending | **The 11 Stack Operations** | [`src/ops/README.md`](./src/ops/README.md) | Implement `sa`/`sb`/`ss`, `pa`/`pb`, `ra`/`rb`/`rr`, `rra`/`rrb`/`rrr` with `stdout` printing + `t_bench` counters + silent mode for `checker`. |
-| **Part 6** | Pending | **Disorder & `--bench` Mode** | [`src/bench/README.md`](./src/bench/README.md) | Implement mandatory pre-sort `compute_disorder()` and `[bench]` output on `stderr`. Wire everything together in [`src/README.md`](./src/README.md) (`main.c`). |
-| **Part 7** | Pending | **Sorting Strategies** | [`src/algo/README.md`](./src/algo/README.md) | Build `sort_small` (2–5), then `--simple` (`O(n²)`), `--medium` (`O(n√n)`), `--complex` (`O(n log n)`), and `--adaptive` (disorder-driven). Tune to hit `< 700` (100) and `< 5,500` (500). |
-| **Part 8** | Pending | **Bonus `checker`** | [`bonus/README.md`](./bonus/README.md) | *(Only once mandatory is 100% perfect)* Build `./checker` via `make bonus` to read ops from `stdin` and output `OK`/`KO`/`Error`. |
-| **Part 9** | Pending | **Norm, Leaks & Docs** | Root `README.md` | Pass Norminette (0 errors), Valgrind (0 leaks), finalize Algorithm Justifications, Contributions, and AI Resources in this `README.md`. |
+| **Part 3** | **Done** | **Stack Engine** | [`src/stack/README.md`](./src/stack/README.md) | Build doubly-linked stack creation, `is_sorted`, min/max position helpers, and leak-free `stack_free`. |
+| **Part 4** | **Done** | **Input Parsing & Indexing** | [`src/parsing/README.md`](./src/parsing/README.md) | Parse `--simple`/`--medium`/`--complex`/`--adaptive`/`--bench`, validate 32-bit ints & duplicates (`Error\n` on `stderr`), and rank-index `0..n-1`. |
+| **Part 5** | **Done** | **The 11 Stack Operations** | [`src/ops/README.md`](./src/ops/README.md) | Implement `sa`/`sb`/`ss`, `pa`/`pb`, `ra`/`rb`/`rr`, `rra`/`rrb`/`rrr` with `stdout` printing + `t_bench` counters + silent mode for `checker`. |
+| **Part 6** | **Done** | **Disorder & `--bench` Mode** | [`src/bench/README.md`](./src/bench/README.md) | Implement mandatory pre-sort `compute_disorder()` and `[bench]` output on `stderr`. Wire everything together in [`src/README.md`](./src/README.md) (`main.c`). |
+| **Part 7** | **Done** | **Sorting Strategies** | [`src/algo/README.md`](./src/algo/README.md) | Build `sort_small` (2–5), then `--simple` (`O(n²)`), `--medium` (`O(n√n)`), `--complex` (`O(n log n)`), and `--adaptive` (disorder-driven). Tune to hit `< 700` (100) and `< 5,500` (500). |
+| **Part 8** | **Done** | **Bonus `checker`** | [`bonus/README.md`](./bonus/README.md) | *(Only once mandatory is 100% perfect)* Build `./checker` via `make bonus` to read ops from `stdin` and output `OK`/`KO`/`Error`. |
+| **Part 9** | **Done** | **Norm, Leaks & Docs** | Root `README.md` | Pass Norminette (0 errors), Valgrind (0 leaks), finalize Algorithm Justifications, Contributions, and AI Resources in this `README.md`. |
 
 ---
 
@@ -126,11 +126,49 @@ cat bench.txt
 
 ## Algorithms & Complexity Justification
 
-*(To be completed once strategies are implemented: document the exact algorithm chosen for `--simple` `O(n²)`, `--medium` `O(n√n)`, `--complex` `O(n log n)`, the `--adaptive` disorder thresholds `< 0.2`, `0.2 ≤ d < 0.5`, `≥ 0.5`, and time/space upper bounds in the Push_swap operation model.)*
+All costs below count **Push_swap operations printed**, as the subject asks. `n` is the number of integers. Every number is first replaced by its rank `0..n-1` (`index_stack`), so the algorithms only work on ranks.
+
+Stacks of 5 numbers or fewer are always handled by `sort_small` (push the minimum to `b` until 3 remain, sort the 3 with at most 2 operations, push back): at most 10 operations.
+
+### `--simple` — minimum extraction, O(n²)
+`sort_simple.c`: rotate the minimum of `a` to the top by the shorter direction (at most `n/2` rotations), push it to `b`, repeat; then push everything back. Each of the `n` numbers costs at most `n/2 + 2` operations, so the total is O(n²). Extra memory: O(1).
+
+### `--medium` — chunk sort, O(n√n)
+`sort_medium.c`: ranks are cut into chunks of `k ≈ 2√n` consecutive ranks. Stack `a` is swept with `ra`; every rank of the current chunk is pushed to `b`, and the lower half of the chunk is rotated to the bottom of `b`. One chunk costs at most one sweep of `a` (`n` rotations), and there are `n/k` chunks, so this phase is O(n²/k) = O(n√n). When pulling back, the maximum of `b` always belongs to the last chunk, which sits within `k` positions of the top or the bottom of `b`, so each pull costs O(k) and the phase is O(n√n). Extra memory: O(1).
+
+### `--complex` — three-way quicksort on the four stack ends, O(n log n)
+`sort_complex.c`, `chunk_*.c`: a *chunk* is a run of consecutive ranks lying at one end of a stack (top or bottom of `a` or `b`). A chunk is split into its upper, middle and lower thirds, each sent to another end in at most 3 operations per number (`move_from_to`). The upper third is sorted first, then the middle, then the lower one, so each finishes on top of the sorted part of `a`. Chunks of at most 3 numbers are finished by hand. Each level of splitting moves every number a constant number of times, and there are about `log₃ n` levels, so the total is O(n log n). The recursion depth is O(log n), so extra memory is O(log n).
+
+### `--adaptive` (default)
+`sort_adaptive.c` measures the disorder (`disorder.c`, the pair-counting formula of the subject) before any move, then:
+
+| Disorder | Method | Bound |
+| :--- | :--- | :--- |
+| `< 0.2` | Build two answers, insertion adaptation and three-way quicksort, and print the shorter. | O(n²) |
+| `0.2 ≤ d < 0.5` | Three-way quicksort. | O(n log n), which is inside O(n√n) |
+| `≥ 0.5` | Three-way quicksort. | O(n log n) |
+
+**Insertion adaptation** (`sort_insertion.c`, `greedy_insert.c`): the longest increasing subsequence of `a` stays in place; every other number is pushed to `b` in one sweep (≤ `n` operations). Then the number of `b` that is cheapest to place is inserted at its place in `a`, using `rr`/`rrr` when both stacks turn the same way. One insertion costs at most `n` rotations, so the total is O(n²); on a nearly sorted stack almost nothing leaves `a`, so it is close to `n` operations. Extra memory: O(n) for the subsequence table.
+
+**Why these thresholds.** Below 0.2 most numbers are already in order, and keeping them in place is cheaper than moving all `n` numbers about `log₃ n` times. But a stack can be below 0.2 and still have many misplaced numbers, so in that regime both answers are built and the shorter one is printed. Both are within O(n²). From 0.2 up, the quicksort is always the better choice. A random input has a disorder of about 0.5, so it lands on either side of that line, and both sides use the quicksort. The subject requires O(n√n) between 0.2 and 0.5, and O(n log n) satisfies it.
+
+**Output cleanup** (`op_flush.c`): operations are buffered before printing. An operation on one stack commutes with operations on the other, so it may move back past them to cancel its inverse (`ra` then `rra`) or to merge with its twin (`ra` + `rb` → `rr`). This never changes the final stacks, never adds operations, and saves about 7% on random inputs.
+
+### Measured results (random inputs, `--adaptive`)
+| Input size | Average | Worst seen | Subject target |
+| :--- | :--- | :--- | :--- |
+| 100 | ~625 | ~660 | `< 700` (excellent) |
+| 500 | ~4,200 | ~4,320 | `< 5,500` (excellent) |
+
+`--medium` averages about 610 / 5,650 and `--simple` about 1,450 / 33,000.
 
 ---
 
 ## Update Log
+
+### `2026-12-17` — Parts 6 to 9
+- Disorder metric, `--bench` output, all four strategies, the operation buffer with cleanup, and the bonus `checker`.
+- Verified: `make` and `make bonus` with `-Wall -Wextra -Werror` and no relinking; norminette 3.3.60 reports OK on all 40 files; every permutation of 1 to 7 numbers and random inputs of 6 to 500 numbers are sorted by every strategy; no memory errors or leaks under AddressSanitizer.
 
 ### `2026-12-10 06:19 UTC` — Part 2: Core Data Types & Headers (`aymissao`)
 - **`includes/push_swap.h`:** Defined doubly-linked stack structures (`t_node`, `t_stack`), strategy selector enum (`t_strategy`), benchmark telemetry struct (`t_bench` with all 11 op counters + disorder + strategy/complexity labels), and main context struct (`t_ps` with `print_ops` toggle so mandatory and bonus share stack/op code with zero global variables). Declared all module prototypes across `parsing/`, `stack/`, `ops/`, `bench/`, and `algo/`.
@@ -148,7 +186,7 @@ cat bench.txt
 ## Contributions
 
 - **`aymissao`** — Part 1: `libft/` library (`ft_str`, `ft_mem`, `ft_split`, `ft_put`, `get_next_line`, `libft/Makefile`), root `Makefile`, `.gitignore`; Part 2: `includes/push_swap.h` & `includes/checker_bonus.h`.
-- **`moel-mar`** — *(Document modules & tasks completed.)*
+- **`moel-mar`** — First versions of parsing (flags, arguments, validation, indexing), the stack utilities and the 11 operations, plus the start of `sort_simple`.
 
 ---
 
@@ -156,4 +194,4 @@ cat bench.txt
 
 - 42 `Push_swap` Subject (v1.2)
 - Donald Knuth, *The Art of Computer Programming, Vol. 3: Sorting and Searching*
-- **AI Usage:** *(Document which tasks/parts AI assisted with, e.g., project scaffolding, test design, debugging review.)*
+- **AI Usage:** Claude was used to merge the two learners' code and fix its bugs, to write the sorting strategies, the disorder and `--bench` code and the bonus checker, and to write test scripts that check every strategy and measure operation counts. Both learners reviewed this code and must be able to explain it at the defense.

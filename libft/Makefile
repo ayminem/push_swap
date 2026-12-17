@@ -8,6 +8,7 @@ SRCS	= ft_str.c \
 		  ft_mem.c \
 		  ft_split.c \
 		  ft_put.c \
+		  ft_isdigit.c \
 		  get_next_line.c
 
 OBJS	= $(SRCS:.c=.o)
