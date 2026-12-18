@@ -6,7 +6,7 @@
 /*   By: aymissao <aymissao@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 10:00:00 by aymissao          #+#    #+#             */
-/*   Updated: 2026/12/17 10:00:00 by aymissao         ###   ########.fr       */
+/*   Updated: 2026/12/18 10:00:00 by aymissao         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@
 ** with ra and every rank of the current chunk is pushed to b; the lower
 ** half of a chunk is rotated to the bottom of b. Then the maximum of b,
 ** which is always within one chunk of the top or the bottom, is pulled
-** back to a until b is empty.
+** back to a until b is empty (see medium_pull.c).
 */
 static int	chunk_step(int n)
 {
@@ -59,17 +59,8 @@ static void	push_chunks(t_ps *ps, int step)
 	}
 }
 
-static void	pull_back(t_ps *ps)
-{
-	while (ps->b.size > 0)
-	{
-		rotate_b(ps, shortest_rotation(stack_max_pos(&ps->b), ps->b.size));
-		op_pa(ps);
-	}
-}
-
 void	sort_medium(t_ps *ps)
 {
 	push_chunks(ps, chunk_step(ps->a.size));
-	pull_back(ps);
+	medium_pull_back(ps);
 }

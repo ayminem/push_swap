@@ -130,41 +130,44 @@ All costs below count **Push_swap operations printed**, as the subject asks. `n`
 
 Stacks of 5 numbers or fewer are always handled by `sort_small` (push the minimum to `b` until 3 remain, sort the 3 with at most 2 operations, push back): at most 10 operations.
 
-### `--simple` — minimum extraction, O(n²)
-`sort_simple.c`: rotate the minimum of `a` to the top by the shorter direction (at most `n/2` rotations), push it to `b`, repeat; then push everything back. Each of the `n` numbers costs at most `n/2 + 2` operations, so the total is O(n²). Extra memory: O(1).
+### `--simple` — insertion adaptation, O(n²)
+`sort_simple.c`, `greedy_insert.c`: the longest increasing subsequence of `a` stays in place; every other number is pushed to `b` in one sweep (≤ `n` operations). Then the number of `b` that is cheapest to place is inserted at its place in `a`, using `rr`/`rrr` when both stacks turn the same way. One insertion costs at most `n` rotations, so the total is O(n²); on a nearly sorted stack almost nothing leaves `a`, so it is close to `n` operations. Extra memory: O(n) for the subsequence table.
 
 ### `--medium` — chunk sort, O(n√n)
-`sort_medium.c`: ranks are cut into chunks of `k ≈ 2√n` consecutive ranks. Stack `a` is swept with `ra`; every rank of the current chunk is pushed to `b`, and the lower half of the chunk is rotated to the bottom of `b`. One chunk costs at most one sweep of `a` (`n` rotations), and there are `n/k` chunks, so this phase is O(n²/k) = O(n√n). When pulling back, the maximum of `b` always belongs to the last chunk, which sits within `k` positions of the top or the bottom of `b`, so each pull costs O(k) and the phase is O(n√n). Extra memory: O(1).
+`sort_medium.c`: ranks are cut into chunks of `k ≈ 2√n` consecutive ranks. Stack `a` is swept with `ra`; every rank of the current chunk is pushed to `b`, and the lower half of the chunk is rotated to the bottom of `b`. One chunk costs at most one sweep of `a` (`n` rotations), and there are `n/k` chunks, so this phase is O(n²/k) = O(n√n). When pulling back (`medium_pull.c`), the maximum of `b` always belongs to the last chunk, which sits within `k` positions of the top or the bottom of `b`, so each pull costs O(k) and the phase is O(n√n). If the second largest is closer, it is pushed first and an `sa` fixes the order, which saves about 6%. Extra memory: O(1).
 
 ### `--complex` — three-way quicksort on the four stack ends, O(n log n)
 `sort_complex.c`, `chunk_*.c`: a *chunk* is a run of consecutive ranks lying at one end of a stack (top or bottom of `a` or `b`). A chunk is split into its upper, middle and lower thirds, each sent to another end in at most 3 operations per number (`move_from_to`). The upper third is sorted first, then the middle, then the lower one, so each finishes on top of the sorted part of `a`. Chunks of at most 3 numbers are finished by hand. Each level of splitting moves every number a constant number of times, and there are about `log₃ n` levels, so the total is O(n log n). The recursion depth is O(log n), so extra memory is O(log n).
 
 ### `--adaptive` (default)
-`sort_adaptive.c` measures the disorder (`disorder.c`, the pair-counting formula of the subject) before any move, then:
+`sort_adaptive.c` has no algorithm of its own. It measures the disorder (`disorder.c`, the pair-counting formula of the subject) before any move, then runs one of the three other strategies:
 
 | Disorder | Method | Bound |
 | :--- | :--- | :--- |
-| `< 0.2` | Build two answers, insertion adaptation and three-way quicksort, and print the shorter. | O(n²) |
-| `0.2 ≤ d < 0.5` | Three-way quicksort. | O(n log n), which is inside O(n√n) |
-| `≥ 0.5` | Three-way quicksort. | O(n log n) |
+| `< 0.2` | `--simple` (insertion adaptation) | O(n²) |
+| `0.2 ≤ d < 0.5` | `--medium` (chunk sort) | O(n√n) |
+| `≥ 0.5` | `--complex` (three-way quicksort) | O(n log n) |
 
-**Insertion adaptation** (`sort_insertion.c`, `greedy_insert.c`): the longest increasing subsequence of `a` stays in place; every other number is pushed to `b` in one sweep (≤ `n` operations). Then the number of `b` that is cheapest to place is inserted at its place in `a`, using `rr`/`rrr` when both stacks turn the same way. One insertion costs at most `n` rotations, so the total is O(n²); on a nearly sorted stack almost nothing leaves `a`, so it is close to `n` operations. Extra memory: O(n) for the subsequence table.
-
-**Why these thresholds.** Below 0.2 most numbers are already in order, and keeping them in place is cheaper than moving all `n` numbers about `log₃ n` times. But a stack can be below 0.2 and still have many misplaced numbers, so in that regime both answers are built and the shorter one is printed. Both are within O(n²). From 0.2 up, the quicksort is always the better choice. A random input has a disorder of about 0.5, so it lands on either side of that line, and both sides use the quicksort. The subject requires O(n√n) between 0.2 and 0.5, and O(n log n) satisfies it.
+**Why these thresholds.** Each regime gets the strategy whose bound the subject asks for. Below 0.2 most numbers are already in order, so keeping the longest ordered run in place and inserting the rest is cheaper than moving all `n` numbers several times. Between 0.2 and 0.5 the chunk sort only sweeps `a` a few times per chunk. From 0.5 up the stack is close to random, and the quicksort, which moves every number about `log₃ n` times whatever the order, is the cheapest. A random input has a disorder of about 0.5, so it lands on either side of that line: both the chunk sort and the quicksort stay under the excellent targets.
 
 **Output cleanup** (`op_flush.c`): operations are buffered before printing. An operation on one stack commutes with operations on the other, so it may move back past them to cancel its inverse (`ra` then `rra`) or to merge with its twin (`ra` + `rb` → `rr`). This never changes the final stacks, never adds operations, and saves about 7% on random inputs.
 
 ### Measured results (random inputs, `--adaptive`)
 | Input size | Average | Worst seen | Subject target |
 | :--- | :--- | :--- | :--- |
-| 100 | ~625 | ~660 | `< 700` (excellent) |
-| 500 | ~4,200 | ~4,320 | `< 5,500` (excellent) |
+| 100 | ~610 | ~645 | `< 700` (excellent) |
+| 500 | ~4,690 | ~5,420 | `< 5,500` (excellent) |
 
-`--medium` averages about 610 / 5,650 and `--simple` about 1,450 / 33,000.
+`--simple` averages about 580 / 6,530, `--medium` about 595 / 5,270 and `--complex` about 625 / 4,190 on random inputs. On 500 numbers below 0.2 disorder, `--simple` usually needs far fewer operations, but a crafted input with many scattered numbers can reach about 6,200.
 
 ---
 
 ## Update Log
+
+### `2026-12-18` — One algorithm per strategy
+- `--adaptive` now runs `--simple`, `--medium` or `--complex` depending on the disorder, with no algorithm of its own.
+- `--simple` is now the insertion adaptation (it was minimum extraction).
+- `--medium` pulls the second largest first when it is closer (`medium_pull.c`), which keeps 500 numbers under 5,500.
 
 ### `2026-12-17` — Parts 6 to 9
 - Disorder metric, `--bench` output, all four strategies, the operation buffer with cleanup, and the bonus `checker`.

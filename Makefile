@@ -30,9 +30,9 @@ SRCS		= src/main.c \
 			  src/algo/sort_small.c \
 			  src/algo/sort_simple.c \
 			  src/algo/sort_medium.c \
+			  src/algo/medium_pull.c \
 			  src/algo/sort_complex.c \
 			  src/algo/sort_adaptive.c \
-			  src/algo/sort_insertion.c \
 			  src/algo/greedy_insert.c \
 			  src/algo/rotate_utils.c \
 			  src/algo/chunk_utils.c \

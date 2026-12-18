@@ -156,7 +156,7 @@ void		sort_complex(t_ps *ps);
 void		sort_adaptive(t_ps *ps);
 void		set_labels(t_ps *ps);
 void		sort_three(t_ps *ps);
-void		sort_insertion(t_ps *ps);
+void		medium_pull_back(t_ps *ps);
 void		insert_back(t_ps *ps);
 
 /* algo helpers */
