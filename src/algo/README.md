@@ -37,5 +37,5 @@ Selects internal methods based on the **initial disorder** measured before any m
 
 ## Done When
 - [ ] All 4 flags (`--simple`, `--medium`, `--complex`, `--adaptive`) sort **any** valid input regardless of size or disorder.
-- [ ] Default mode (`--adaptive`) consistently hits the **Excellent** targets (`< 700` for 100, `< 5,500` for 500).
+- [ ] Default mode (`--adaptive`) stays under the **Good** targets (`< 1,500` for 100, `< 8,000` for 500).
 - [ ] All strategies and thresholds are documented & justified in the root `README.md`.

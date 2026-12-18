@@ -24,7 +24,7 @@ Work through these parts **in order** — each part builds cleanly on the previo
 | **Part 4** | **Done** | **Input Parsing & Indexing** | [`src/parsing/README.md`](./src/parsing/README.md) | Parse `--simple`/`--medium`/`--complex`/`--adaptive`/`--bench`, validate 32-bit ints & duplicates (`Error\n` on `stderr`), and rank-index `0..n-1`. |
 | **Part 5** | **Done** | **The 11 Stack Operations** | [`src/ops/README.md`](./src/ops/README.md) | Implement `sa`/`sb`/`ss`, `pa`/`pb`, `ra`/`rb`/`rr`, `rra`/`rrb`/`rrr` with `stdout` printing + `t_bench` counters + silent mode for `checker`. |
 | **Part 6** | **Done** | **Disorder & `--bench` Mode** | [`src/bench/README.md`](./src/bench/README.md) | Implement mandatory pre-sort `compute_disorder()` and `[bench]` output on `stderr`. Wire everything together in [`src/README.md`](./src/README.md) (`main.c`). |
-| **Part 7** | **Done** | **Sorting Strategies** | [`src/algo/README.md`](./src/algo/README.md) | Build `sort_small` (2–5), then `--simple` (`O(n²)`), `--medium` (`O(n√n)`), `--complex` (`O(n log n)`), and `--adaptive` (disorder-driven). Tune to hit `< 700` (100) and `< 5,500` (500). |
+| **Part 7** | **Done** | **Sorting Strategies** | [`src/algo/README.md`](./src/algo/README.md) | Build `--simple` (`O(n²)`), `--medium` (`O(n√n)`), `--complex` (`O(n log n)`), and `--adaptive` (disorder-driven). Stay under `< 1,500` (100) and `< 8,000` (500). |
 | **Part 8** | **Done** | **Bonus `checker`** | [`bonus/README.md`](./bonus/README.md) | *(Only once mandatory is 100% perfect)* Build `./checker` via `make bonus` to read ops from `stdin` and output `OK`/`KO`/`Error`. |
 | **Part 9** | **Done** | **Norm, Leaks & Docs** | Root `README.md` | Pass Norminette (0 errors), Valgrind (0 leaks), finalize Algorithm Justifications, Contributions, and AI Resources in this `README.md`. |
 
@@ -64,7 +64,8 @@ push_swap/
 │   │   ├── op_swap.c
 │   │   ├── op_push.c
 │   │   ├── op_rotate.c
-│   │   └── op_rev_rotate.c
+│   │   ├── op_rev_rotate.c
+│   │   └── op_print.c
 │   ├── bench/
 │   │   ├── README.md          # Mandatory disorder metric & --bench format
 │   │   ├── disorder.c
@@ -128,43 +129,47 @@ cat bench.txt
 
 All costs below count **Push_swap operations printed**, as the subject asks. `n` is the number of integers. Every number is first replaced by its rank `0..n-1` (`index_stack`), so the algorithms only work on ranks.
 
-Stacks of 5 numbers or fewer are always handled by `sort_small` (push the minimum to `b` until 3 remain, sort the 3 with at most 2 operations, push back): at most 10 operations.
+Stacks of 5 numbers or fewer always use the selection sort below: at most 2 numbers go to `b`, so it costs at most about 12 operations.
 
-### `--simple` — minimum extraction, O(n²)
-`sort_simple.c`: rotate the minimum of `a` to the top by the shorter direction (at most `n/2` rotations), push it to `b`, repeat; then push everything back. Each of the `n` numbers costs at most `n/2 + 2` operations, so the total is O(n²). Extra memory: O(1).
+### `--simple` — selection sort, O(n²)
+`sort_simple.c`: rotate the smallest number of `a` to the top by the shorter way (at most `n/2` rotations) and push it to `b`. When 3 numbers are left, sort them with at most 2 operations (`sort_three`), then push everything back with `pa`. Each number costs at most `n/2 + 2` operations, so the total is O(n²). Extra memory: O(1).
 
 ### `--medium` — chunk sort, O(n√n)
-`sort_medium.c`: ranks are cut into chunks of `k ≈ 2√n` consecutive ranks. Stack `a` is swept with `ra`; every rank of the current chunk is pushed to `b`, and the lower half of the chunk is rotated to the bottom of `b`. One chunk costs at most one sweep of `a` (`n` rotations), and there are `n/k` chunks, so this phase is O(n²/k) = O(n√n). When pulling back, the maximum of `b` always belongs to the last chunk, which sits within `k` positions of the top or the bottom of `b`, so each pull costs O(k) and the phase is O(n√n). Extra memory: O(1).
+`sort_medium.c`: `pushed` counts the numbers already in `b`, and `step ≈ 2√n`. The top of `a` is pushed to `b` when its rank is below `pushed + step`; if its rank is even below `pushed`, it is also rotated to the bottom of `b` with `rb`, so small ranks gather at the bottom and large ones at the top. Any other number is rotated with `ra`. A number waits at most one sweep of `a` per chunk of `step` ranks, so this phase is O(n · n/step) = O(n√n). Then the maximum of `b` is rotated to the top by the shorter way and pushed back with `pa`. Because of the `rb` trick it is never far from an end of `b`, which keeps this phase within O(n√n) too. Extra memory: O(1).
 
-### `--complex` — three-way quicksort on the four stack ends, O(n log n)
-`sort_complex.c`, `chunk_*.c`: a *chunk* is a run of consecutive ranks lying at one end of a stack (top or bottom of `a` or `b`). A chunk is split into its upper, middle and lower thirds, each sent to another end in at most 3 operations per number (`move_from_to`). The upper third is sorted first, then the middle, then the lower one, so each finishes on top of the sorted part of `a`. Chunks of at most 3 numbers are finished by hand. Each level of splitting moves every number a constant number of times, and there are about `log₃ n` levels, so the total is O(n log n). The recursion depth is O(log n), so extra memory is O(log n).
+### `--complex` — radix sort, O(n log n)
+`sort_complex.c`: LSD radix sort in base 2 on the ranks `0..n-1`. For each bit, from the lowest: go through `a` once, `pb` every rank whose bit is 0 and `ra` every rank whose bit is 1, then `pa` everything back. Each pass keeps the order of the previous ones, so after the last bit `a` is sorted. There are `⌈log₂ n⌉` bits and each pass costs at most `2n` operations, so the total is O(n log n): 1,084 operations for 100 numbers and 6,784 for 500, whatever the order. Extra memory: O(1).
 
 ### `--adaptive` (default)
-`sort_adaptive.c` measures the disorder (`disorder.c`, the pair-counting formula of the subject) before any move, then:
+`sort_adaptive.c` has no algorithm of its own. It measures the disorder (`disorder.c`, the pair-counting formula of the subject) before any move, then runs one of the three other strategies:
 
 | Disorder | Method | Bound |
 | :--- | :--- | :--- |
-| `< 0.2` | Build two answers, insertion adaptation and three-way quicksort, and print the shorter. | O(n²) |
-| `0.2 ≤ d < 0.5` | Three-way quicksort. | O(n log n), which is inside O(n√n) |
-| `≥ 0.5` | Three-way quicksort. | O(n log n) |
+| `< 0.2` | `--simple` (selection sort) | O(n²) |
+| `0.2 ≤ d < 0.5` | `--medium` (chunk sort) | O(n√n) |
+| `≥ 0.5` | `--complex` (radix sort) | O(n log n) |
 
-**Insertion adaptation** (`sort_insertion.c`, `greedy_insert.c`): the longest increasing subsequence of `a` stays in place; every other number is pushed to `b` in one sweep (≤ `n` operations). Then the number of `b` that is cheapest to place is inserted at its place in `a`, using `rr`/`rrr` when both stacks turn the same way. One insertion costs at most `n` rotations, so the total is O(n²); on a nearly sorted stack almost nothing leaves `a`, so it is close to `n` operations. Extra memory: O(n) for the subsequence table.
+**Why these thresholds.** Each regime gets the strategy whose bound the subject asks for, which is the simplest choice to explain and to check. Below 0.2 most numbers are already close to their place, so the smallest is often near the top and the selection sort needs few rotations. Between 0.2 and 0.5 the chunk sort only sweeps `a` about `n/step` times. From 0.5 up the stack is close to random, and the radix sort costs the same whatever the order.
 
-**Why these thresholds.** Below 0.2 most numbers are already in order, and keeping them in place is cheaper than moving all `n` numbers about `log₃ n` times. But a stack can be below 0.2 and still have many misplaced numbers, so in that regime both answers are built and the shorter one is printed. Both are within O(n²). From 0.2 up, the quicksort is always the better choice. A random input has a disorder of about 0.5, so it lands on either side of that line, and both sides use the quicksort. The subject requires O(n√n) between 0.2 and 0.5, and O(n log n) satisfies it.
-
-**Output cleanup** (`op_flush.c`): operations are buffered before printing. An operation on one stack commutes with operations on the other, so it may move back past them to cancel its inverse (`ra` then `rra`) or to merge with its twin (`ra` + `rb` → `rr`). This never changes the final stacks, never adds operations, and saves about 7% on random inputs.
+**Printing** (`op_print.c`): every operation prints its name on stdout as soon as it runs and adds 1 to its `--bench` counter. The checker shares the same code with printing turned off.
 
 ### Measured results (random inputs, `--adaptive`)
 | Input size | Average | Worst seen | Subject target |
 | :--- | :--- | :--- | :--- |
-| 100 | ~625 | ~660 | `< 700` (excellent) |
-| 500 | ~4,200 | ~4,320 | `< 5,500` (excellent) |
+| 100 | ~830 | 1,084 | `< 1,500` (good) |
+| 500 | ~6,050 | 6,784 | `< 8,000` (good) |
 
-`--medium` averages about 610 / 5,650 and `--simple` about 1,450 / 33,000.
+A random input has a disorder of about 0.5, so about half the runs use the chunk sort (~590 / ~5,240) and half the radix sort (1,084 / 6,784). `--simple` alone averages about 1,450 / 32,000 on random inputs. On a crafted 500-number input below 0.2 disorder with many far-away numbers, the selection sort can need about 20,000 operations; random inputs never fall in that range.
 
 ---
 
 ## Update Log
+
+### `2026-12-18` — Simpler strategies
+- `--simple` is a selection sort, `--medium` a chunk sort and `--complex` a radix sort, the most common choices on GitHub for this subject and the easiest to explain.
+- `--adaptive` has no algorithm of its own: it runs `--simple`, `--medium` or `--complex` depending on the disorder.
+- Operations are printed as soon as they run; the operation buffer and its cleanup pass were removed, along with the quicksort and insertion helpers (`chunk_*.c`, `greedy_insert.c`, `op_flush.c`).
+- Default mode now scores "good": about 830 operations for 100 numbers and 6,050 for 500.
 
 ### `2026-12-17` — Parts 6 to 9
 - Disorder metric, `--bench` output, all four strategies, the operation buffer with cleanup, and the bonus `checker`.

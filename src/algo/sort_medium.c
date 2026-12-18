@@ -6,7 +6,7 @@
 /*   By: aymissao <aymissao@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 10:00:00 by aymissao          #+#    #+#             */
-/*   Updated: 2026/12/17 10:00:00 by aymissao         ###   ########.fr       */
+/*   Updated: 2026/12/18 12:00:00 by aymissao         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,11 +14,12 @@
 
 /*
 ** Chunk sort, O(n * sqrt(n)) operations.
-** The ranks are cut into chunks of about 2 * sqrt(n). Stack a is swept
-** with ra and every rank of the current chunk is pushed to b; the lower
-** half of a chunk is rotated to the bottom of b. Then the maximum of b,
-** which is always within one chunk of the top or the bottom, is pulled
-** back to a until b is empty.
+** pushed counts the numbers already in b. The top of a is pushed to b
+** when its rank is below pushed + step (step is about 2 * sqrt(n));
+** if its rank is even below pushed, it is also rotated to the bottom of
+** b so the small ranks gather there. Any other number is rotated with ra.
+** Then the maximum of b is rotated to the top by the shorter way and
+** pushed back to a, until b is empty.
 */
 static int	chunk_step(int n)
 {
@@ -30,14 +31,6 @@ static int	chunk_step(int n)
 	return (root * 2);
 }
 
-static void	rotate_low(t_ps *ps, int pushed, int step)
-{
-	if (ps->a.size > 0 && ps->a.top->index >= (pushed / step + 1) * step)
-		op_rr(ps);
-	else
-		op_rb(ps);
-}
-
 static void	push_chunks(t_ps *ps, int step)
 {
 	int	pushed;
@@ -47,12 +40,12 @@ static void	push_chunks(t_ps *ps, int step)
 	while (ps->a.size > 0)
 	{
 		idx = ps->a.top->index;
-		if (idx < (pushed / step + 1) * step)
+		if (idx < pushed + step)
 		{
 			op_pb(ps);
+			if (idx < pushed)
+				op_rb(ps);
 			pushed++;
-			if (idx % step < step / 2)
-				rotate_low(ps, pushed, step);
 		}
 		else
 			op_ra(ps);

@@ -72,38 +72,7 @@ typedef struct s_ps
 	t_strategy	strategy;
 	t_bench		bench;
 	int			print_ops;
-	char		*ops;
-	int			ops_len;
-	int			ops_cap;
 }	t_ps;
-
-typedef enum e_loc
-{
-	TOP_A = 0,
-	BOTTOM_A,
-	TOP_B,
-	BOTTOM_B
-}	t_loc;
-
-typedef struct s_chunk
-{
-	t_loc	loc;
-	int		size;
-}	t_chunk;
-
-typedef struct s_split
-{
-	t_chunk	min;
-	t_chunk	mid;
-	t_chunk	max;
-}	t_split;
-
-typedef struct s_cost
-{
-	int	a;
-	int	b;
-	int	total;
-}	t_cost;
 
 /* parsing */
 int			parse_flags(int argc, char **argv, t_ps *ps, int *start_index);
@@ -127,10 +96,6 @@ void		ps_error(t_ps *ps);
 /* ops */
 void		op_emit(t_ps *ps, int op);
 const char	*op_name(int op);
-int			op_side(int op);
-int			op_inverse(int op);
-void		ops_flush(t_ps *ps);
-void		ops_optimize(t_ps *ps);
 void		op_sa(t_ps *ps);
 void		op_sb(t_ps *ps);
 void		op_ss(t_ps *ps);
@@ -149,25 +114,16 @@ void		bench_print(const t_ps *ps);
 
 /* algo */
 void		bring_min_to_top(t_ps *ps);
-void		sort_small(t_ps *ps);
 void		sort_simple(t_ps *ps);
 void		sort_medium(t_ps *ps);
 void		sort_complex(t_ps *ps);
 void		sort_adaptive(t_ps *ps);
 void		set_labels(t_ps *ps);
 void		sort_three(t_ps *ps);
-void		sort_insertion(t_ps *ps);
-void		insert_back(t_ps *ps);
 
 /* algo helpers */
 void		rotate_a(t_ps *ps, int n);
 void		rotate_b(t_ps *ps, int n);
-void		rotate_both(t_ps *ps, int ra, int rb);
 int			shortest_rotation(int pos, int size);
-t_node		*loc_node(t_ps *ps, t_loc loc);
-int			chunk_max(t_ps *ps, t_chunk *chunk);
-void		chunk_normalize(t_ps *ps, t_chunk *chunk);
-void		move_from_to(t_ps *ps, t_loc from, t_loc to);
-void		sort_chunk_small(t_ps *ps, t_chunk *chunk);
 
 #endif
