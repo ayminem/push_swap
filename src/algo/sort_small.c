@@ -6,7 +6,7 @@
 /*   By: aymissao <aymissao@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 13:28:25 by aymissao          #+#    #+#             */
-/*   Updated: 2026/12/14 15:20:43 by aymissao         ###   ########.fr       */
+/*   Updated: 2026/12/18 12:00:00 by aymissao         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,19 +28,4 @@ void	sort_three(t_ps *ps)
 		op_rra(ps);
 	if (ps->a.top->value > ps->a.top->next->value)
 		op_sa(ps);
-}
-
-void	sort_small(t_ps *ps)
-{
-	while (ps->a.size > 3)
-	{
-		bring_min_to_top(ps);
-		op_pb(ps);
-	}
-	if (ps->a.size == 3)
-		sort_three(ps);
-	else if (ps->a.size == 2 && !stack_is_sorted(&ps->a))
-		op_sa(ps);
-	while (ps->b.size > 0)
-		op_pa(ps);
 }

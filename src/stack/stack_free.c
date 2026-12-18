@@ -6,7 +6,7 @@
 /*   By: aymissao <aymissao@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 21:27:12 by aymissao          #+#    #+#             */
-/*   Updated: 2026/12/15 21:27:13 by aymissao         ###   ########.fr       */
+/*   Updated: 2026/12/18 12:00:00 by aymissao         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,8 +30,6 @@ void	ps_cleanup(t_ps *ps)
 {
 	stack_clear(&ps->a);
 	stack_clear(&ps->b);
-	free(ps->ops);
-	ps->ops = NULL;
 }
 
 void	ps_error(t_ps *ps)

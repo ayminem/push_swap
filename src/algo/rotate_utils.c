@@ -6,7 +6,7 @@
 /*   By: aymissao <aymissao@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 10:00:00 by aymissao          #+#    #+#             */
-/*   Updated: 2026/12/17 10:00:00 by aymissao         ###   ########.fr       */
+/*   Updated: 2026/12/18 12:00:00 by aymissao         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,24 +38,6 @@ void	rotate_b(t_ps *ps, int n)
 		op_rrb(ps);
 		n++;
 	}
-}
-
-void	rotate_both(t_ps *ps, int ra, int rb)
-{
-	while (ra > 0 && rb > 0)
-	{
-		op_rr(ps);
-		ra--;
-		rb--;
-	}
-	while (ra < 0 && rb < 0)
-	{
-		op_rrr(ps);
-		ra++;
-		rb++;
-	}
-	rotate_a(ps, ra);
-	rotate_b(ps, rb);
 }
 
 int	shortest_rotation(int pos, int size)

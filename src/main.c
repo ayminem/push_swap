@@ -14,9 +14,7 @@
 
 static void	run_strategy(t_ps *ps)
 {
-	if (ps->a.size <= 5)
-		sort_small(ps);
-	else if (ps->strategy == STRAT_SIMPLE)
+	if (ps->a.size <= 5 || ps->strategy == STRAT_SIMPLE)
 		sort_simple(ps);
 	else if (ps->strategy == STRAT_MEDIUM)
 		sort_medium(ps);
@@ -43,7 +41,6 @@ int	main(int argc, char **argv)
 	set_labels(&ps);
 	if (!stack_is_sorted(&ps.a))
 		run_strategy(&ps);
-	ops_flush(&ps);
 	if (ps.bench.enabled)
 		bench_print(&ps);
 	ps_cleanup(&ps);

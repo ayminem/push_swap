@@ -21,7 +21,7 @@ COMMON_SRCS	= src/parsing/parse_args.c \
 			  src/ops/op_push.c \
 			  src/ops/op_rotate.c \
 			  src/ops/op_rev_rotate.c \
-			  src/ops/op_buffer.c \
+			  src/ops/op_print.c \
 			  src/bench/disorder.c
 
 SRCS		= src/main.c \
@@ -30,15 +30,9 @@ SRCS		= src/main.c \
 			  src/algo/sort_small.c \
 			  src/algo/sort_simple.c \
 			  src/algo/sort_medium.c \
-			  src/algo/medium_pull.c \
 			  src/algo/sort_complex.c \
 			  src/algo/sort_adaptive.c \
-			  src/algo/greedy_insert.c \
 			  src/algo/rotate_utils.c \
-			  src/algo/chunk_utils.c \
-			  src/algo/chunk_move.c \
-			  src/algo/chunk_small.c \
-			  src/ops/op_flush.c \
 			  $(COMMON_SRCS)
 
 BONUS_SRCS	= bonus/checker_bonus.c \
